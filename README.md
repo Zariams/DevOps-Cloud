@@ -1,33 +1,14 @@
-# LifeDays — локальний Docker
+# LifeDays — навчальний CI/CD
 
-На Ubuntu Server 24.04 LTS з NAT та Host-only (наприклад 192.168.1.115):
+Python 3.12, Flask, Gunicorn, Nginx, Jenkins. Інструкції налаштування чотирьох ВМ наведено в супровідному посібнику.
 
-```bash
-sudo apt update
-sudo apt install -y docker.io
-sudo systemctl enable --now docker
-sudo docker version
-```
-
-У каталозі з Dockerfile:
+Локальний запуск:
 
 ```bash
-sudo docker build -t lifedays:1.0 .
-sudo docker run -d --name lifedays -p 192.168.1.115:8080:8000 lifedays:1.0
-curl http://192.168.1.115:8080/health
-sudo docker ps
-sudo docker logs lifedays
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python -m flask --app app run --host 0.0.0.0
 ```
 
-Замініть IP на фактичну адресу Host-only (`ip -br a`). Відкрийте http://192.168.1.115:8080 у браузері фізичного комп'ютера. Для доступу лише з самої ВМ використайте `-p 127.0.0.1:8080:8000`.
-
-```bash
-sudo docker stop lifedays
-sudo docker start lifedays
-sudo docker rm -f lifedays
-```
-
-Для нової версії змініть VERSION та HTML, створіть образ із тегом 1.1 і запустіть новий контейнер після видалення старого. Jenkins, Nginx, GitHub та Docker Compose не потрібні. Дата народження передається POST, не зберігається; HTTP призначений лише для ізольованого навчального стенда.
-
-
-Звіт у "Практична робота Docker Заря М.С. 643П.docx"
+Jenkins: label `linux-python`, SSH credential `deploy-ssh`, GitHub SSH credential configured in SCM. First build manually; then polling every two minutes. Use only trusted commits on main. Deployment: 192.168.56.104. The server needs access to PyPI. No real birth dates in tests. Dependency ranges are educational, not a reproducible production lockfile.
